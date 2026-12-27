@@ -130,7 +130,7 @@ async function shareDlg(t) {
   if (!t) return;
   const im = $('#shi'), msg = $('#shm'), sb = $('#shd');
   try {
-    const c = await shareCanvas(s, t), b = await new Promise(r => c.toBlob(r, 'image/png')); im.src = c.toDataURL('image/png'); msg.textContent = '画像を長押し(パソコンでは右クリック)すると保存できます。';
+    const c = await shareCanvas(s, t, verdict(s.over)[1]), b = await new Promise(r => c.toBlob(r, 'image/png')); im.src = c.toDataURL('image/png'); msg.textContent = '画像を長押し(パソコンでは右クリック)すると保存できます。';
     if (OWN && b) {
       const F = new File([b], `onsuke-${s.over.score}.png`, { type: 'image/png' }); sb.hidden = false;
       sb.onclick = () => { const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = F.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 9e3); };
