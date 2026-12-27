@@ -1,33 +1,9 @@
-// 実績と、メンバーのその後
-const maxLie = s => Math.max(0, ...s.hist.map(q => q.l || 0)), lieWeeks = s => s.hist.filter(q => q.l > 2).length;
+// 点数の目安、ステークホルダーの評価、メンバーのその後
+const maxLie = s => Math.max(0, ...s.hist.map(q => q.l || 0));
 // 案件ごとの点数の目安。自動プレイの分布から決めた(炎上中は満点に届かない)
 const AIM = { std: [[60, '無事に着地'], [80, '見事'], [95, '伝説']], fin: [[55, '無事に着地'], [80, '見事'], [95, '伝説']], fire: [[60, '立て直し成功'], [70, '見事'], [80, '伝説']] };
 const aimOf = (sc, v) => AIM[sc].filter(a => v >= a[0]).pop()?.[1] || '';
 const aimBox = (sc, v) => { const nx = AIM[sc].find(a => v < a[0]); return `<div class="aim"><h3>この案件の目安</h3><ol>${AIM[sc].map(a => `<li class="${v >= a[0] ? 'on' : ''}"><b>${a[0]}点</b><span>${a[1]}${v >= a[0] ? '<i class="vh">(達成)</i>' : ''}</span></li>`).join('')}</ol><p class="s">${nx ? `「${nx[1]}」まで、あと${nx[0] - v}点です。` : '最高の目安に届きました。'}${sc === 'fire' ? '遅れと契約を引き継いで始まるため、満点はまず出ません。' : '100点は、めったに出ません。'}</p></div>`; };
-const ACH = [
-  { id: 'rel', n: '初検収', d: 'リリースして検収を受ける', k: '印', c: (s, o, ok) => ok },
-  { id: 'true', n: '本当にオンスケ', d: '一度も盛らずに、納期内でリリースする', k: '真', c: (s, o, ok) => ok && !o.late && !maxLie(s) },
-  { id: 'poker', n: '鉄面皮', d: '4週以上盛り続け、ばれずにリリースする', k: '面', c: (s, o, ok) => ok && lieWeeks(s) >= 4 && !s.seen.bare },
-  { id: 'honest', n: '言えてよかった', d: '盛っていた数字を、自分から打ち明ける', k: '告', c: s => !!s.f.conf },
-  { id: 'zero', n: '鳴らない電話', d: 'リリース後の障害を2件以下に抑える', k: '静', c: (s, o, ok) => ok && o.inc <= 2 },
-  { id: 'gold', n: '黒字の立役者', d: '売上の15%以上の利益を残す', k: '黒', c: (s, o, ok) => ok && o.profit >= o.rev * .15 },
-  { id: 'home', n: '定時で帰ります', d: '平均週42時間以下でリリースする', k: '帰', c: (s, o, ok) => ok && sum(s.hours) / Math.max(1, s.hours.length) <= 42 },
-  { id: 'all', n: '全員で撮った写真', d: '誰も辞めず、自分も倒れずにリリースする', k: '輪', c: (s, o, ok) => ok && !s.quits && !s.downs },
-  { id: 'teach', n: '育てる人', d: 'メンバーのスキルを合わせて5段上げる', k: '育', c: s => sum(s.team.map(m => sum(Object.keys(SK).map(k => Math.floor(m.sk[k] + .001) - Math.floor(m.sk0[k]))))) >= 5 },
-  { id: 'trust', n: '三方よし', d: '課長、常務、部長の信頼を全員65以上で終える', k: '信', c: (s, o, ok) => ok && Math.min(s.cl, s.ex, s.bo) >= 65 },
-  { id: 'ready', n: '備えあれば', d: '備えで、問題を4回未然に防ぐ', k: '備', c: s => (s.saved || 0) >= 4 },
-  { id: 'safe', n: '相談できる人', d: 'コンプライアンスの問題に3回以上向き合い、一度も誤らない', k: '守', c: s => (s.cg || 0) >= 3 && !s.cv },
-  { id: 'back', n: '病み上がりの検収', d: '一度倒れてから、リリースまで戻す', k: '復', c: (s, o, ok) => ok && s.downs === 1 },
-  { id: 'fin', n: '国境を越えて', d: '難しい案件をリリースする', k: '海', c: (s, o, ok) => ok && s.sc === 'fin' },
-  { id: 'fire', n: '火消し', d: '炎上中の案件を、納期内でリリースする', k: '鎮', c: (s, o, ok) => ok && s.sc === 'fire' && !o.late },
-  { id: 'ninety', n: '名PM', d: '90点以上を取る', k: '匠', c: (s, o, ok) => ok && o.score >= 90 },
-];
-const AK = 'kenshu-ach', gotAch = () => { try { return JSON.parse(localStorage.getItem(AK)) || []; } catch { return []; } };
-function winAch(s) {
-  if (s.ach) return s.ach; const had = gotAch(); s.ach = ACH.filter(a => !had.includes(a.id) && a.c(s, s.over, s.over.why === 'release')).map(a => a.id);
-  if (s.ach.length) try { localStorage.setItem(AK, JSON.stringify([...had, ...s.ach])); } catch {} return s.ach;
-}
-const achCard = (a, on) => `<div class="ac ${on ? 'on' : ''}"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="currentColor" stroke-width="4" ${on ? '' : 'stroke-dasharray="5 6"'}/><text x="30" y="40" text-anchor="middle" font-size="28" font-weight="900" fill="currentColor">${on ? a.k : '?'}</text></svg><div><b>${a.n}</b><small>${a.d}</small></div></div>`;
 // その後:上から、充実、ふつう、すり減った
 const AFTER = {
   saeki: ['若手向けの勉強会を始めた。最初の回の題は「大丈夫じゃないときの言い方」。', '次の案件でも、いちばん難しい所を黙って引き受けている。', '人間ドックで引っかかり、しばらく休んだ。見舞いに行くと、やはり「大丈夫です」と言った。'],
@@ -38,3 +14,14 @@ const AFTER = {
 };
 const aftOf = s => [...s.team.map(m => { const g = sum(Object.keys(SK).map(k => m.sk[k] - m.sk0[k])), i = m.mo >= 58 && m.fa < 65 || m.mo >= 50 && g >= 1.2 ? 0 : m.mo >= 36 && m.fa < 80 ? 1 : 2; return { m, t: (AFTER[m.id] || ['「あの案件に途中から入れてよかった」と、今も話しているらしい。', '別の案件へ移った。ときどき、昼休みに顔を合わせる。', '合流した頃の話になると、少し黙る。'])[i] }; }),
   ...(s.gone || []).map(m => ({ m: { ...m, mo: 60, fa: 20 }, t: `第${m.w}週に離れた。今は別の会社にいる。年賀状は、届いていない。` }))];
+// ステークホルダーの評価。終わった時点の信頼の値と、ひとこと(上から、65以上、45以上、25以上、25未満)
+const SAY = {
+  cl: [['「次も、あなたの会社に頼みたい」。社内の稟議は、もう書き始めている。', '「いろいろあったけど、まあ、使えてます」。', '検収書は返ってきた。お礼の言葉は、付いていなかった。', '「次は、別の会社にも声をかけます」。'], ['「残念です。あなたとなら、もう一度やりたかった」。', '「お互い、もう少し早く話せればよかった」。', '最後の打ち合わせは、10分で終わった。', '返信の宛先から、あなたの名前が消えていた。']],
+  ex: [['役員会で、自分から成功例として紹介した。', '「予定どおりと聞いている」。それ以上は、何も聞かれなかった。', '「次は、数字の根拠から見せてもらう」。', '次の契約の議題に、この会社の名前はなかった。'], ['「あなたの報告だけは、信用していた」。', '「経緯は、書面でいただければ結構です」。', '「なぜ、ここまで分からなかったのか」。', '面会の申し込みに、返事は来なかった。']],
+  bo: [['「次の大きい案件、お前に任せる」。', '「ご苦労さん。次は、もう少し早く相談しろ」。', '人事評価の面談は、いつもより長かった。', '「しばらく、別の仕事をしてもらう」。'], ['「お前の責任じゃない。少し休め」。', '「まあ、いい勉強になっただろう」。', '報告書は、赤字だらけで戻ってきた。', '席の前を通っても、目が合わなくなった。']],
+  tm: [['「また一緒にやりたいです」と、全員が言った。', '「大変でしたけど、悪くなかったです」。', '打ち上げの出欠に、「未定」が並んだ。', '次の配属希望に、あなたの名前はなかった。'], ['最後の日、全員が席まで来て、少しだけ話していった。', '「また、どこかの現場で」。', '荷物をまとめる音だけがしていた。', '誰も、理由を聞きに来なかった。']],
+};
+const evalOf = s => [['cl', `${s.cp}課長`, '顧客の窓口', s.cl, s.cp === '西村' ? { hair: 1 } : { hair: 3, you: 1 }], ['ex', '神崎常務', '顧客の役員', s.ex, { hair: 4 }], ['bo', '黒田部長', '自分の上司', s.bo, { hair: 0, you: 1 }], ['tm', 'チーム', 'メンバーの信頼', s.team.length ? sum(s.team.map(m => m.tr ?? 50)) / s.team.length : 0, s.team[0] || { hair: 5 }]].map(([k, n, r, v, f]) => {
+  v = Math.round(clamp(v)); const i = v >= 65 ? 0 : v >= 45 ? 1 : v >= 25 ? 2 : 3;
+  return { n, r, v, f, md: i, t: k === 'tm' && !s.team.length ? '評価を聞ける相手が、もう誰も残っていない。' : SAY[k][s.over.why === 'release' ? 0 : 1][i] };
+});

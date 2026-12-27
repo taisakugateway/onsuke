@@ -13,14 +13,13 @@ function draw() {
   ({ title, contract, plan, team, play, end })[view](); save();
 }
 function title() {
-  const sv = load(), bs = best(), ga = gotAch(), demo = newGame('std', 'uke', [], 5); demo.ot = 1; demo.w = 14; demo.hp = 44; demo.inbox = [1, 2, 3];
+  const sv = load(), bs = best(), demo = newGame('std', 'uke', [], 5); demo.ot = 1; demo.w = 14; demo.hp = 44; demo.inbox = [1, 2, 3];
   demo.hist = [0, 4, 9, 14, 17, 22, 26, 33, 38, 41, 44, 46, 47, 47.5].map((r, w) => ({ w, r })); demo.gap = 0; demo.done = [50, 105, 68, 0, 0]; demo.team[0].fa = 82; demo.team[2].fa = 60; demo.team[1].mo = 75;
   app.innerHTML = `<div class="w hero"><div class="hd"><h1>オンスケです。</h1><p>順調です、と報告した。本当は、誰にも分からない。あなたはシステム開発会社のPM。契約、人、日程、品質、そして自分の体をやりくりして、お客さまが合格の印を押す日を目指します。プロジェクトマネジメントの国際標準、PMBOKの考え方に沿っています。</p></div>
 <div class="pic">${scene(demo, narrow)}</div>
 ${sv && !sv.over ? `<div style="margin-top:18px"><button class="go" id="cont">続きから(${SCEN.find(x => x.id === sv.sc).n} 第${sv.w}週)</button></div>` : ''}
 <h2 style="margin-top:24px">担当する案件を選ぶ</h2><div class="cards">${SCEN.map(x => `<button class="pick" data-sc="${x.id}"><span class="cl">${clientArt(x.id)}</span><span class="t"><span>${x.lv}</span><span>${x.dl}週 ${x.price.toLocaleString()}万円</span></span><b>${x.n} ${x.p}</b><small>${x.d}</small><small>目安 ${AIM[x.id].map(a => `${a[0]}点 ${a[1]}`).join('、')}</small>${bs[x.id] ? `<small><b>最高記録 ${bs[x.id].score}点${aimOf(x.id, bs[x.id].score) ? `(${aimOf(x.id, bs[x.id].score)})` : ''}</b> ${bs[x.id].t}</small>` : ''}</button>`).join('')}</div>
 <div class="qk" style="max-width:none"><div><b>現場のベストプラクティス集</b><span>要件定義からリリースまで、実際の仕事でも使えるコツを工程ごとにまとめました。</span></div><button class="gh" id="tips0">コツを読む</button></div>
-<h2 style="margin-top:30px">実績 ${ga.length} / ${ACH.length}</h2><div class="acs" style="margin-bottom:22px">${ACH.map(a => achCard(a, ga.includes(a.id))).join('')}</div>
 <label class="sf"><input type="checkbox" id="soft" ${soft() ? 'checked' : ''}><span>ハラスメントを扱う出来事を出さない<small>次に始める案件から効きます。</small></span></label>
 <p><button class="gh" id="sh0">このゲームを紹介する</button></p>
 <p class="s" style="padding:16px 0 28px">会社名、人物、出来事はすべて架空で、実在の会社や人とは関係ありません。PMIの公式教材ではなく、用語はPMBOKの5つのプロセス群と10の知識エリアを参考にしています。ハラスメントや休業などの法律の扱いは簡略にしています。実際に困ったときは、会社の窓口や専門家に相談してください。途中の状態は、このブラウザーに自動で保存されます。</p></div>`;
@@ -32,7 +31,7 @@ ${sv && !sv.over ? `<div style="margin-top:18px"><button class="go" id="cont">�
   const pickSc = id => { setup.sc = id; if (SCEN.find(x => x.id === setup.sc).lock) begin('uke', []); else { view = 'contract'; draw(); scrollTo(0, 0); } };
   app.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => {
     if (!sv || sv.over || sv.w < 2) return pickSc(b.dataset.sc);
-    open(`<div class="mb"><h2 id="dt">遊びかけの案件があります</h2><p>${SCEN.find(x => x.id === sv.sc).n}、第${sv.w}週。新しく始めると、この続きは消えます。実績と最高記録は残ります。</p><div class="op"><button id="kp">続きから遊ぶ</button><button id="nw">消して新しく始める</button></div></div>`);
+    open(`<div class="mb"><h2 id="dt">遊びかけの案件があります</h2><p>${SCEN.find(x => x.id === sv.sc).n}、第${sv.w}週。新しく始めると、この続きは消えます。最高記録は残ります。</p><div class="op"><button id="kp">続きから遊ぶ</button><button id="nw">消して新しく始める</button></div></div>`);
     $('#kp').onclick = () => { dlg.close(); $('#cont').click(); }; $('#nw').onclick = () => { dlg.close(); pickSc(b.dataset.sc); };
   });
 }
@@ -241,15 +240,15 @@ function lessons(o) {
 function end() {
   const o = s.over, [t, d] = verdict(o), k = o.why === 'release', late = o.late;
   const bs = best(), old = bs[s.sc]?.score ?? -1; if (!s.rec) { s.rec = o.score > old ? 'new' : 'no'; if (s.rec === 'new') { bs[s.sc] = { score: o.score, t }; try { localStorage.setItem(BK, JSON.stringify(bs)); } catch {} } }
-  const win = winAch(s), gr = s.team.flatMap(m => m.sk0 ? Object.keys(SK).filter(k => Math.floor(m.sk[k] + .001) > Math.floor(m.sk0[k])).map(k => [`${m.n}の${SK[k]}`, `Lv${Math.floor(m.sk0[k])} → Lv${Math.floor(m.sk[k] + .001)}`]) : []);
+  const ev = evalOf(s), gr = s.team.flatMap(m => m.sk0 ? Object.keys(SK).filter(k => Math.floor(m.sk[k] + .001) > Math.floor(m.sk0[k])).map(k => [`${m.n}の${SK[k]}`, `Lv${Math.floor(m.sk0[k])} → Lv${Math.floor(m.sk[k] + .001)}`]) : []);
   app.innerHTML = `<div class="w end"><div class="pic">${endArt(s, narrow)}</div><div><h1>${t}</h1><p style="margin-top:12px;max-width:40em;font-size:17px">${d}</p><p style="margin-top:8px;font-weight:700">${co().n} ${co().p}(${co().lv})${s.rec === 'new' ? '、自己最高記録です' : bs[s.sc] ? `、最高記録は${bs[s.sc].score}点` : ''}</p></div>
 <div class="two"><section class="pan"><div style="display:flex;align-items:center;gap:18px"><div class="big" style="font-size:64px">${o.score}<span style="font-size:22px">点</span></div>${k ? '<svg viewBox="0 0 100 100" style="width:84px;margin-left:auto;transform:rotate(-9deg)" role="img" aria-label="検収済の印"><circle cx="50" cy="50" r="45" fill="none" stroke="#d01f3c" stroke-width="5"/><path d="M8 34h84M8 66h84" stroke="#d01f3c" stroke-width="3"/><g fill="#d01f3c" text-anchor="middle" font-weight="900"><text x="50" y="27" font-size="15">検収</text><text x="50" y="57" font-size="19">合格</text><text x="50" y="84" font-size="14">' + s.cp + '</text></g></svg>' : ''}</div>${aimBox(s.sc, o.score)}
 <div class="sc">${o.P.map(p => `<div class="r"><span>${p[0]}</span>${bar(p[2] / p[1] * 100, p[2] / p[1] < .35)}<span>${p[2]} / ${p[1]}</span></div>`).join('')}</div>
 <dl><dt>${k ? 'リリース' : '終了'}</dt><dd>第${s.w - 1}週${k ? (late ? `(${late}週遅れ)` : '(納期内)') : ''}</dd><dt>最終利益</dt><dd class="${o.profit < 0 ? 'neg' : ''}">${o.profit.toLocaleString()}万円</dd>${k ? `<dt>リリース後の障害</dt><dd>${o.inc}件</dd>` : ''}</dl></section>
 <section class="pan"><h2>報告されていた進捗と、本当の進捗</h2><svg id="ch" height="250" style="height:250px;margin-top:10px" role="img" aria-label="週ごとの計画、報告、実態の進捗"></svg></section></div>
 <section class="pan"><h2>振り返り</h2><ul style="margin:10px 0 0;padding-left:1.2em;display:grid;gap:6px">${lessons(o).map(x => `<li>${x}</li>`).join('')}</ul></section>
+<section class="pan"><h2>ステークホルダーの評価</h2><p class="s">終わった時点での、あなたへの信頼です(100が最高)。</p><div class="evs">${ev.map(x => `<div><svg viewBox="-44 -56 88 96" aria-hidden="true">${head(x.f, x.md)}</svg><div><b>${x.n}</b> <small>${x.r}</small><div class="r">${bar(x.v, x.v < 45)}<span>${x.v}</span></div><p>${x.t}</p></div></div>`).join('')}</div></section>
 <section class="pan"><h2>一年後</h2><div class="aft">${aftOf(s).map(({ m, t }) => `<div><svg viewBox="-44 -56 88 96" aria-hidden="true">${head(m, moodOf(m))}</svg><p><b>${m.n}</b>${t}</p></div>`).join('') || '<p>チームは、もう誰も残っていない。</p>'}</div></section>
-${win.length ? `<section class="pan"><h2>新しい実績</h2><div class="acs">${win.map(id => achCard(ACH.find(a => a.id === id), 1)).join('')}</div></section>` : ''}
 ${o.ka ? `<section class="pan"><h2>10の知識エリアで見た、あなたのマネジメント</h2><div class="kas">${o.ka.map(x => `<div class="r"><span>${x[0]}</span>${bar(x[1], x[1] < 45)}<span>${x[1]}</span></div>`).join('')}</div><h3 style="margin-top:18px">次に伸ばすなら</h3><ul style="margin:6px 0 0;padding-left:1.2em;display:grid;gap:6px">${o.ka.map((x, i) => [x[1], i]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(([, i]) => `<li><b>${KA[i]}:</b>${ADVICE[i]}</li>`).join('')}</ul></section>
 <section class="pan"><h2>品質にかけたコスト</h2><p class="s">予防と評価は良い品質のための費用、失敗は悪い品質のための費用です。</p><div class="sc">${['予防', '評価', '内部失敗', '外部失敗'].map((n, i) => `<div class="r" style="grid-template-columns:5em minmax(0,1fr) 6em"><span>${n}</span>${bar((s.coq[i] || 0) / Math.max(1, ...s.coq) * 100, i > 1)}<span>${R(s.coq[i] || 0).toLocaleString()}万円</span></div>`).join('')}</div></section>` : ''}
 ${gr.length ? `<section class="pan"><h2>チームの成長</h2><dl>${gr.map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl></section>` : ''}
@@ -257,7 +256,7 @@ ${gr.length ? `<section class="pan"><h2>チームの成長</h2><dl>${gr.map(x =>
 <section class="pan"><h2>あなたの判断</h2><div class="lg">${s.log.map(l => `<div><b>第${l.w}週</b><span><b>${l.t}</b> → ${l.c}<br><small>${l.r}</small></span></div>`).join('')}</div></section></div>`;
   $('#sh').onclick = () => shareDlg(t);
   const cb = $('#cp'), ct = $('#cpt'); cb.onclick = async () => {
-    const tx = `「オンスケです。」${co().p}(${co().lv})\n${o.score}点${aimOf(s.sc, o.score) ? `(${aimOf(s.sc, o.score)})` : ''} ${t}\n${o.P.map(p => `${p[0]}${p[2]}/${p[1]}`).join(' ')}\n第${s.w - 1}週${k ? 'リリース' : '終了'}、利益${o.profit.toLocaleString()}万円`;
+    const tx = `「オンスケです。」${co().p}(${co().lv})\n${o.score}点${aimOf(s.sc, o.score) ? `(${aimOf(s.sc, o.score)})` : ''} ${t}\n${o.P.map(p => `${p[0]}${p[2]}/${p[1]}`).join(' ')}\n信頼 ${ev.map(x => x.n + x.v).join(' ')}\n第${s.w - 1}週${k ? 'リリース' : '終了'}、利益${o.profit.toLocaleString()}万円`;
     try { await navigator.clipboard.writeText(tx); cb.textContent = 'コピーしました'; } catch { ct.hidden = false; ct.textContent = tx; }
   };
   $('#again').onclick = () => { view = 'title'; draw(); scrollTo(0, 0); }; chart();

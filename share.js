@@ -19,8 +19,8 @@ async function shareCanvas(s, t, d = '') {
   const o = s.over, S = SCEN.find(x => x.id === s.sc), a = aimOf(s.sc, o.score), ok = o.why === 'release', INK = '#231a2e', RED = '#d01f3c';
   const D = '"Dela Gothic One","Zen Kaku Gothic New",sans-serif', Z = '"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif', all = `オンスケです。検収合格${t}${a}${S.p}${S.lv}点()0123456789/${o.P.map(p => p[0]).join('')}${s.cp}`, W8 = people(s), TK2 = TALK.map(id => s.log.find(l => l.id === id)).filter(Boolean).slice(0, 2).sort((x, y) => x.w - y.w);
   const FACT = [['期間', `${s.w - 1}週`, ok ? (o.late ? `${o.late}週遅れ` : '納期内') : '途中で終了'], ['最終利益', `${o.profit < 0 ? '−' : ''}${Math.abs(o.profit).toLocaleString()}`, '万円', o.profit < 0], ['リリース後の障害', ok ? `${o.inc}件` : '—', ok ? (o.inc > 16 ? '電話が鳴り続けた' : o.inc > 5 ? 'ときどき電話' : '静かな朝') : 'リリースならず', ok && o.inc > 16], ['自分の労働', `週${R0(sum(s.hours) / Math.max(1, s.hours.length))}時間`, '平均'], ['お客さまへの報告', maxLie(s) > 2 ? `${R0(maxLie(s))}pt盛った` : '正直', maxLie(s) > 2 ? (s.seen.bare ? 'そして、ばれた' : s.f.conf ? '自分から打ち明けた' : 'ばれなかった') : '盛らずに通した', maxLie(s) > 2], ['下した判断', `${s.log.length}回`, s.saved ? `問題を${s.saved}件防いだ` : 'すべて自分で']];
-  const rows = Math.ceil(W8.length / 2), yP = 750, yT = yP + 70 + rows * 138, H = yT + (TK2.length ? 158 : 14) + 62;
-  await Promise.race([Promise.all([`400 40px ${D}`, `700 24px ${Z}`, `900 24px ${Z}`].map(f => document.fonts.load(f, all + d + W8.map(x => x.n + x.t + x.up).join('') + FACT.flat().join('') + TK2.map(l => l.t + l.c).join('') + 'みんなの一年後語り草になった判断元気まずまずくたくた限界離脱第週遊ぶ→「」'))), new Promise(r => setTimeout(r, 4000))]).catch(() => {});
+  const rows = Math.ceil(W8.length / 2), EV8 = evalOf(s), yE = 750, yP = yE + 272, yT = yP + 70 + rows * 138, H = yT + (TK2.length ? 158 : 14) + 62;
+  await Promise.race([Promise.all([`400 40px ${D}`, `700 24px ${Z}`, `900 24px ${Z}`].map(f => document.fonts.load(f, all + d + W8.map(x => x.n + x.t + x.up).join('') + EV8.map(x => x.n + x.r + x.t).join('') + 'ステークホルダーの評価' + FACT.flat().join('') + TK2.map(l => l.t + l.c).join('') + 'みんなの一年後語り草になった判断元気まずまずくたくた限界離脱第週遊ぶ→「」'))), new Promise(r => setTimeout(r, 4000))]).catch(() => {});
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1800; c.height = H * 1.5; g.scale(1.5, 1.5);
   const tx = (x, v, y, f, col = INK, al = 'left') => { g.font = f; g.fillStyle = col; g.textAlign = al; g.fillText(x, v, y); return g.measureText(x).width; };
   const rr = (x, y, w, h, r, col) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
@@ -45,11 +45,17 @@ async function shareCanvas(s, t, d = '') {
   // 案件の数字
   g.fillStyle = INK; g.fillRect(0, 630, 1200, 120);
   FACT.forEach(([n, v, u, bad], i) => { const x = 40 + i * 192; tx(n, x, 664, `700 17px ${Z}`, '#c9b9d6'); let z = 29; do g.font = `900 ${z}px ${Z}`; while (g.measureText(v).width > 176 && z-- > 18); tx(v, x, 700, g.font, bad ? '#ff8d9b' : '#fff'); tx(u, x, 729, `700 16px ${Z}`, '#ffd83d'); });
+  // ステークホルダーの評価
+  tx('ステークホルダーの評価', 40, yE + 46, `400 27px ${D}`); const eX = i => 40 + i * 283, eY = yE + 66;
+  EV8.forEach((x, i) => { const X = eX(i); rr(X, eY, 271, 190, 14, '#fff'); g.fillStyle = '#f3a6a0'; g.beginPath(); g.arc(X + 48, eY + 48, 35, 0, 7); g.fill();
+    tx(x.n, X + 94, eY + 36, `900 21px ${Z}`); tx(x.r, X + 94, eY + 58, `700 15px ${Z}`, '#6b5f78');
+    rr(X + 94, eY + 71, 118, 10, 5, '#e9e3ef'); if (x.v) rr(X + 94, eY + 71, Math.max(10, 118 * x.v / 100), 10, 5, x.v < 45 ? RED : INK); tx(x.v, X + 257, eY + 83, `900 21px ${Z}`, x.v < 45 ? RED : INK, 'right');
+    wrap(x.t, 243, `700 17.5px ${Z}`, 3).forEach((l, k) => tx(l, X + 14, eY + 118 + k * 25, g.font)); });
   // みんなの一年後
   g.fillStyle = '#fff'; g.fillRect(0, yP, 1200, yT - yP); tx('みんなの一年後', 40, yP + 46, `400 27px ${D}`);
   const cell = i => [40 + (i % 2) * 568, yP + 66 + (i >> 1) * 138];
   W8.forEach((x, i) => { const [X, Y] = cell(i); rr(X, Y, 552, 126, 14, '#fff3b8'); g.fillStyle = '#f3a6a0'; g.beginPath(); g.arc(X + 58, Y + 63, 44, 0, 7); g.fill(); });
-  const fs = new Image(), fv = `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="${H * 1.5}" viewBox="0 0 1200 ${H}"><defs>${W8.map((x, i) => { const [X, Y] = cell(i); return `<clipPath id="c${i}"><circle cx="${X + 58}" cy="${Y + 63}" r="44"/></clipPath>`; }).join('')}</defs>${W8.map((x, i) => { const [X, Y] = cell(i); return `<g clip-path="url(#c${i})"><g transform="translate(${X + 58} ${Y + 71}) scale(.86)">${head(x.f, x.md)}</g></g>`; }).join('')}</svg>`;
+  const fs = new Image(), fv = `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="${H * 1.5}" viewBox="0 0 1200 ${H}"><defs>${W8.map((x, i) => { const [X, Y] = cell(i); return `<clipPath id="c${i}"><circle cx="${X + 58}" cy="${Y + 63}" r="44"/></clipPath>`; }).join('')}${EV8.map((x, i) => `<clipPath id="e${i}"><circle cx="${eX(i) + 48}" cy="${eY + 48}" r="35"/></clipPath>`).join('')}</defs>${EV8.map((x, i) => `<g clip-path="url(#e${i})"><g transform="translate(${eX(i) + 48} ${eY + 55}) scale(.68)">${head(x.f, x.md)}</g></g>`).join('')}${W8.map((x, i) => { const [X, Y] = cell(i); return `<g clip-path="url(#c${i})"><g transform="translate(${X + 58} ${Y + 71}) scale(.86)">${head(x.f, x.md)}</g></g>`; }).join('')}</svg>`;
   await new Promise(r => { fs.onload = r; fs.onerror = r; fs.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fv); }); if (fs.naturalWidth) g.drawImage(fs, 0, 0, 1200, H);
   W8.forEach((x, i) => { const [X, Y] = cell(i); let q = X + 118; q += tx(x.n, q, Y + 35, `900 23px ${Z}`) + 12;
     const chip = (v, bg, col) => { g.font = `700 16px ${Z}`; const w = g.measureText(v).width; rr(q, Y + 14, w + 18, 27, 7, bg); tx(v, q + 9, Y + 33, g.font, col); q += w + 26; };
